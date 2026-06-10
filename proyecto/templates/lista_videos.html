@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Portal de Noticias</title>
+    <style>
+        :root {
+            --primary-dark: #0f172a;
+            --accent-blue: #2563eb;
+            --accent-hover: #1d4ed8;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --bg-light: #f8fafc;
+            --border-color: #e2e8f0;
+        }
+
+        html, body {
+            height: 100%;
+            margin: 0;
+            padding: 0;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background-color: var(--bg-light);
+            color: var(--text-main);
+            overflow: hidden;
+        }
+
+        .portal-wrapper {
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+        }
+
+        .portal-header {
+            background-color: var(--primary-dark);
+            color: #ffffff;
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            z-index: 100;
+        }
+
+        .portal-header h1 {
+            margin: 0;
+            font-size: 1.25rem;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            font-weight: 700;
+            color: #f8fafc;
+        }
+
+        .header-tag {
+            font-size: 0.75rem;
+            background: #1e293b;
+            padding: 4px 12px;
+            border-radius: 20px;
+            border: 1px solid #334155;
+            color: #94a3b8;
+        }
+
+        .table-section {
+            flex-grow: 1;
+            overflow-y: auto;
+            padding: 1rem 2rem;
+        }
+
+        .table-container {
+            background: #ffffff;
+            border-radius: 8px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            border: 1px solid var(--border-color);
+            margin-bottom: 2rem;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            table-layout: fixed;
+        }
+
+        thead th {
+            position: sticky;
+            top: 0;
+            background-color: #f1f5f9;
+            color: var(--text-main);
+            font-weight: 600;
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            padding: 1rem;
+            text-align: left;
+            border-bottom: 2px solid var(--border-color);
+            z-index: 10;
+        }
+
+        td {
+            padding: 1rem;
+            border-bottom: 1px solid var(--border-color);
+            vertical-align: top;
+            font-size: 0.9rem;
+            line-height: 1.5;
+        }
+
+        tr:hover td { background-color: #f8fafc; }
+
+        .badge-canal {
+            display: inline-block;
+            background-color: #e0f2fe;
+            color: #0369a1;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-weight: 600;
+            font-size: 0.75rem;
+        }
+
+        .btn-video {
+            display: inline-block;
+            background-color: var(--accent-blue);
+            color: #ffffff;
+            padding: 8px 16px;
+            border-radius: 6px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-decoration: none;
+            transition: background 0.2s ease;
+        }
+
+        .btn-video:hover { background-color: var(--accent-hover); }
+
+        .fecha-text {
+            color: var(--text-muted);
+            font-family: monospace;
+            font-size: 0.85rem;
+        }
+
+        /* VISTA PREVIA RESUMEN */
+        .resumen-col {
+            cursor: pointer;
+        }
+
+        .resumen-preview {
+            color: #475569;
+            display: -webkit-box;
+            -webkit-line-clamp: 3;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+            font-size: 0.85rem;
+        }
+
+        .resumen-hint {
+            font-size: 0.75rem;
+            color: var(--accent-blue);
+            margin-top: 5px;
+            display: block;
+        }
+
+        /* --- ESTILOS DEL MODAL --- */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(15, 23, 42, 0.7);
+            backdrop-filter: blur(4px);
+            display: none; /* Oculto por defecto */
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            padding: 20px;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 2rem;
+            border-radius: 12px;
+            max-width: 800px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+            position: relative;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.2);
+            animation: modalAppear 0.3s ease-out;
+        }
+
+        @keyframes modalAppear {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .modal-close {
+            position: sticky;
+            top: 0;
+            float: right;
+            background: #f1f5f9;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-muted);
+        }
+
+        .modal-close:hover { background: #e2e8f0; color: var(--primary-dark); }
+
+        .modal-body-text {
+            line-height: 1.6;
+            color: var(--text-main);
+            margin-top: 1rem;
+        }
+
+        /* ANCHOS DE COLUMNA */
+        .col-fecha { width: 120px; }
+        .col-canal { width: 150px; }
+        .col-titulo { width: 20%; }
+        .col-url { width: 130px; text-align: center; }
+        .col-resumen { width: auto; }
+
+    </style>
+</head>
+<body>
+
+    <div class="portal-wrapper">
+        <header class="portal-header">
+            <h1>Portal de Noticias</h1>
+            <div class="header-tag">Noticias</div>
+        </header>
+
+        <div class="table-section">
+            <div class="table-container">
+                <table id="videosTable">
+                    <thead>
+                        <tr>
+                            <th class="col-fecha">Fecha</th>
+                            <th class="col-canal">Canal</th>
+                            <th class="col-titulo">Título</th>
+                            <th class="col-url">URL</th>
+                            <th class="col-resumen">Resumen</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for video in videos %}
+                        <tr data-fecha="{{ video.fecha|date:'Y-m-d' }}">
+                            <td><span class="fecha-text">{{ video.fecha|date:"d M Y" }}</span></td>
+                            <td><span class="badge-canal">{{ video.canal }}</span></td>
+                            <td style="font-weight: 600;">{{ video.titulo }}</td>
+                            <td style="text-align: center;">
+                                <a href="{{ video.url }}" target="_blank" class="btn-video">VER VIDEO</a>
+                            </td>
+                            <td class="resumen-col" onclick="abrirModal(this)">
+                                <div class="resumen-preview">
+                                    {{ video.resumen_html|safe|default:"Pendiente de análisis..." }}
+                                </div>
+                                <span class="resumen-hint">Leer resumen completo →</span>
+                                <div class="resumen-full-content" style="display:none;">
+                                    <h3>{{ video.titulo }}</h3>
+                                    <hr>
+                                    {{ video.resumen_html|safe }}
+                                </div>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="5" style="text-align: center; padding: 100px; color: var(--text-muted);">
+                                No se han encontrado registros.
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div id="resumenModal" class="modal-overlay" onclick="cerrarModal(event)">
+        <div class="modal-content" onclick="event.stopPropagation()">
+            <button class="modal-close" onclick="cerrarModal()">×</button>
+            <div id="modalBody" class="modal-body-text">
+                </div>
+        </div>
+    </div>
+
+    <script>
+        // Función para abrir el modal
+        function abrirModal(celda) {
+            const contenidoCompleto = celda.querySelector('.resumen-full-content').innerHTML;
+            document.getElementById('modalBody').innerHTML = contenidoCompleto;
+            document.getElementById('resumenModal').style.display = 'flex';
+            document.body.style.overflow = 'hidden'; // Bloquea scroll fondo
+        }
+
+        // Función para cerrar el modal
+        function cerrarModal() {
+            document.getElementById('resumenModal').style.display = 'none';
+            document.body.style.overflow = 'auto'; // Restaura scroll fondo
+        }
+
+        // Script para ordenar la tabla por fecha (Más nuevo a más viejo)
+        document.addEventListener("DOMContentLoaded", function() {
+            const tbody = document.querySelector("#videosTable tbody");
+            const rows = Array.from(tbody.querySelectorAll("tr[data-fecha]"));
+
+            rows.sort((a, b) => {
+                const dateA = new Date(a.getAttribute("data-fecha"));
+                const dateB = new Date(b.getAttribute("data-fecha"));
+                return dateB - dateA; // Descendente: más nuevo primero
+            });
+
+            rows.forEach(row => tbody.appendChild(row));
+        });
+    </script>
+
+</body>
+</html>
